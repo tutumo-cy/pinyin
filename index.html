@@ -5,6 +5,104 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>漢字拼寫小遊戲 — 北京語音表</title>
   <script src="https://cdn.tailwindcss.com"></script>
+ <!-- 聲音按掣：加上 type="button" 同 touch-action: manipulation -->
+<button id="soundBtn" type="button" style="touch-action: manipulation;">
+  🔊 聲音
+</button>
+<span id="soundStatus" role="status" aria-live="polite"></span>
+
+<script>
+  // 保留全域引用，避免 iOS Safari 提早回收 utterance
+  let activeUtterance = null;
+  let voicesCache = [];
+
+  function loadChineseVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    voicesCache = window.speechSynthesis.getVoices() || [];
+
+    // 優先搵普通話 (zh-CN / cmn-CN)，其次其他中文語音
+    const priorities = [
+      (v) => /zh[-_]CN|cmn[-_]Hans/i.test(v.lang),
+      (v) => /zh|cmn/i.test(v.lang)
+    ];
+
+    for (const match of priorities) {
+      const found = voicesCache.find(match);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  if ("speechSynthesis" in window) {
+    loadChineseVoice();
+    window.speechSynthesis.onvoiceschanged = loadChineseVoice;
+  }
+
+  function setSoundStatus(msg) {
+    const el = document.getElementById("soundStatus");
+    if (el) el.textContent = msg;
+  }
+
+  // 取得目前題目要讀嘅字或拼音（請按你 main.html 嘅實際變數名稱修改）
+  function getCurrentSpeechText() {
+    const charEl = document.getElementById("targetChar") || document.querySelector(".char-display");
+    return charEl ? charEl.textContent.trim() : "";
+  }
+
+  function playMandarinSound() {
+    const text = getCurrentSpeechText();
+    if (!text) return;
+
+    if (!("speechSynthesis" in window)) {
+      setSoundStatus("此瀏覽器不支援語音朗讀");
+      return;
+    }
+
+    try {
+      // iOS / Android 每次點按先重設隊列，避免卡死
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = loadChineseVoice();
+
+      if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+      } else {
+        utter.lang = "zh-CN";
+      }
+
+      utter.rate = 0.9;
+      utter.pitch = 1;
+      activeUtterance = utter;
+
+      utter.onstart = () => setSoundStatus("正在發聲…");
+      utter.onend = () => {
+        setSoundStatus("");
+        activeUtterance = null;
+      };
+      utter.onerror = (e) => {
+        activeUtterance = null;
+        if (e.error !== "interrupted" && e.error !== "canceled") {
+          setSoundStatus("無法發聲，請檢查裝置普通話語音設定");
+        }
+      };
+
+      // Android 部分機型需要 resume 喚醒
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      window.speechSynthesis.speak(utter);
+    } catch (err) {
+      setSoundStatus("發音發生錯誤");
+    }
+  }
+
+  document.getElementById("soundBtn")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    playMandarinSound();
+  });
+</script>
   <style>
     :root {
       --bg-main: #ffffff;
