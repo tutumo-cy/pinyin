@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>漢字拼寫小遊戲 — 北京語音表</title>
   <script src="https://cdn.tailwindcss.com"></script>
- <!-- 聲音按掣：加上 type="button" 同 touch-action: manipulation -->
-<button id="soundBtn" type="button" style="touch-action: manipulation;">
-  🔊 聲音
-</button>
 <span id="soundStatus" role="status" aria-live="polite"></span>
 
 <script>
@@ -416,13 +412,14 @@
           <span>韻母提示</span>
           <span class="text-[10px] font-normal text-slate-500 mt-0.5">-2分</span>
         </button>
-
+<!-- 聲音按掣：加上 type="button" 同 touch-action: manipulation -->
         <button
           type="button"
           id="btnSound"
-          class="min-h-[44px] sm:min-h-[48px] rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 text-slate-900 font-bold text-xs sm:text-sm flex flex-col items-center justify-center px-1 transition cursor-pointer"
+          class="min-h-[44px] sm:min-h-[48px] rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 border border-slate-200 text-slate-900 font-bold text-xs sm:text-sm flex flex-col items-center justify-center px-1 transition cursor-pointer； id="soundBtn" type="button" style="touch-action: manipulation"
         >
           <span>🔊 聲音</span>
+           
           <span id="soundStatusSub" class="text-[10px] font-normal text-slate-500 mt-0.5">普通話</span>
         </button>
 
